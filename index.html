@@ -1208,7 +1208,7 @@ function showMood(sign){chosenSun=sign;moonSign=transitMoonSign();
  $('mood-moon').textContent=moonLine();
  $('mood-text').textContent=block.text;
  $('mood-reminder').textContent=STAR_QUOTES[Math.floor(Math.random()*STAR_QUOTES.length)];
- $('mood-card-img').style.display='none';$('btn-mood-card').textContent='帶走今日心情';
+ $('mood-card-img').style.display='none';$('btn-mood-card').textContent='帶走今日心情';$('btn-mood-card').onclick=moodCard;
  show('mood');}
 function moodCard(){const block=DAILY_MOOD[chosenSun][moonSign];
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const x=cv.getContext('2d');
@@ -1216,7 +1216,7 @@ function moodCard(){const block=DAILY_MOOD[chosenSun][moonSign];
  for(let i=0;i<130;i++){x.beginPath();x.arc((i*173+97)%1020+30,(i*293+61)%1840+40,(i%3)*.9+1.1,0,6.29);x.fillStyle='rgba(255,240,200,'+(.25+(i%5)*.13)+')';x.fill();}
  x.strokeStyle='rgba(232,201,138,.55)';x.lineWidth=2;x.strokeRect(56,56,968,1808);
  x.textAlign='center';x.fillStyle='#e8c98a';x.font='44px "Noto Sans TC"';x.fillText(dateLabel()+'・今日心情',540,210);
- x.fillStyle='rgba(232,201,138,.35)';x.font='300px serif';x.fillText(GLYPHS[chosenSun],540,560);
+ x.fillStyle='rgba(232,201,138,.35)';x.font='300px "Noto Serif TC",serif';x.fillText(GLYPHS[chosenSun]+'\uFE0E',540,560);
  x.fillStyle='#f5eedc';x.font='110px "LXGW WenKai TC"';x.fillText(chosenSun,540,700);
  x.fillStyle='#d2d7e6';x.font='40px "Noto Sans TC"';x.fillText('今日月亮喺'+moonSign,540,790);
  x.fillStyle='#f5eedc';x.font='52px "LXGW WenKai TC"';
@@ -1229,7 +1229,11 @@ function moodCard(){const block=DAILY_MOOD[chosenSun][moonSign];
   x.fillStyle='#d2d7e6';x.font='38px "Noto Sans TC"';x.fillText('@starwhispersoul',540,1715);
   x.font='32px "Noto Sans TC"';x.fillText('starwhispersoul.github.io',540,1785);
   const img=$('mood-card-img');img.src=cv.toDataURL('image/png');img.style.display='block';
-  $('btn-mood-card').textContent='長按上面張卡儲存';img.scrollIntoView({behavior:'smooth',block:'center'});};
+  const btn=$('btn-mood-card');btn.textContent='儲存今日心情卡';
+  btn.onclick=async()=>{try{const blob=await(await fetch(img.src)).blob();const file=new File([blob],'今日心情卡.png',{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});}
+   else{const a=document.createElement('a');a.href=img.src;a.download='今日心情卡.png';a.click();}}catch(e){}};
+  img.scrollIntoView({behavior:'smooth',block:'center'});};
  logo.src=document.querySelector('.home-logo').src;}
 $('btn-mood-card').onclick=moodCard;
 
