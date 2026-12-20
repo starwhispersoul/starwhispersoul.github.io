@@ -133,7 +133,7 @@ select:disabled{opacity:.38}
   <div class="progress" id="book-progress"></div>
   <div class="book-main" id="book-main"></div>
   <nav class="tabs" id="book-tabs" aria-label="星盤索引"></nav>
-  <div class="book-arrows"><button id="book-prev" aria-label="上一頁">‹</button><button id="book-next" aria-label="下一頁">›</button></div>
+  <div class="book-arrows"><button id="book-prev" aria-label="上一頁">‹</button><span id="card-hint" style="display:none;align-self:center;color:var(--gold2);font-size:1rem;text-shadow:0 2px 10px rgba(0,0,0,.9)">下一頁攞你嘅星盤精華卡 ›</span><button id="book-next" aria-label="下一頁">›</button></div>
  </section>
  <!-- PICKER -->
  <section class="view" id="view-picker">
@@ -958,7 +958,7 @@ function goPage(i){pageIdx=Math.max(0,Math.min(pages.length-1,i));
  $('book-progress').textContent=pageIdx===0?'':Array.from({length:pages.length-1},(_,k)=>k<pageIdx?'✦':'·').join('');
  document.querySelectorAll('.tab').forEach((t,k)=>t.classList.toggle('current',k===Math.min(pageIdx-1,TAB_LABELS.length-1)));
  $('book-tabs').style.display=pageIdx===0?'none':'flex';
- $('book-prev').disabled=pageIdx===0;$('book-next').disabled=pageIdx===pages.length-1;
+ $('card-hint').style.display=pageIdx===pages.length-2?'block':'none';$('book-prev').disabled=pageIdx===0;$('book-next').disabled=pageIdx===pages.length-1;
  if(pageIdx===pages.length-1&&lastChart){const img=$('share-card-img');if(img&&!img.src)img.src=renderShareCard(lastName||'今晚嘅旅人',lastChart);
   const ag=$('btn-again');if(ag)ag.onclick=()=>show('form');const hm=$('btn-home2');if(hm)hm.onclick=()=>show('home');}
  window.scrollTo(0,0);}
