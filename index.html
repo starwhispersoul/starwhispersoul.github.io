@@ -50,7 +50,9 @@ select:disabled{opacity:.38}
 .note.show{display:block}.hint{color:var(--muted);font-size:.88rem;margin-top:7px}
 .submit{width:100%;min-height:60px;border:none;border-radius:999px;background:linear-gradient(135deg,#f0d49a,#d8b46e);color:var(--ink);font-family:'LXGW WenKai TC',serif;font-size:1.35rem;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,.35)}
 .demo{display:block;margin:14px auto 0;background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-family:inherit;font-size:.95rem}
-.error{color:#ffc9c9;min-height:1.4em;text-align:center;margin:10px 0 0}
+.error{display:none;color:#ffe3d9;background:rgba(120,32,32,.55);border:1.5px solid #ffb3a7;border-radius:14px;padding:12px 14px;font-size:1.05rem;line-height:1.6;text-align:center;margin:0 0 14px;box-shadow:0 0 0 3px rgba(255,179,167,.18)}
+.error.show{display:block}
+select.missing{border:2px solid #ffb3a7;background:rgba(90,26,26,.75);box-shadow:0 0 0 3px rgba(255,179,167,.35)}
 /* book */
 #view-book{position:relative}
 .book-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 58px 70px 2px;min-height:82dvh}
@@ -122,8 +124,8 @@ select:disabled{opacity:.38}
     <div class="note" id="unknown-note">唔緊要，太陽、月亮同各行星星座依然計得到；只係上升星座同中天會無咁準確，所以嗰兩頁會先為你留空。日後搵返大概時間，隨時返嚟再睇。</div></div>
    <div class="field"><label for="sel-city">出生地點</label><select id="sel-city"></select></div>
    <div class="field"><label for="input-name">暱稱（可留空）</label><input type="text" id="input-name" maxlength="16" placeholder="例如：阿晴"><div class="hint">暱稱會出現喺你嘅星盤精華卡上面</div></div>
+   <p class="error" id="form-error" role="alert" aria-live="assertive"></p>
    <button class="submit" type="submit">進入你嘅生命地圖</button>
-   <p class="error" id="form-error"></p>
    <button class="demo" type="button" id="btn-demo">先睇示範星盤</button>
   </form>
   <div class="footer">完全免費・無需註冊・唔會儲存你嘅個人出生資料</div>
@@ -967,12 +969,25 @@ let touchX=null;
 $('view-book').addEventListener('touchstart',e=>touchX=e.touches[0].clientX,{passive:true});
 $('view-book').addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;
  if(Math.abs(dx)>55)goPage(pageIdx+(dx<0?1:-1));touchX=null;},{passive:true});
+const formError=$('form-error');
+function clearMissing(el){el.classList.remove('missing');
+ if(!document.querySelector('select.missing')){formError.textContent='';formError.classList.remove('show');}}
+[selYear,selMonth,selDay,selHour,selMinute].forEach(el=>el.addEventListener('change',()=>{if(el.value!=='')clearMissing(el);}));
+chkUnknown.addEventListener('change',()=>{if(chkUnknown.checked){clearMissing(selHour);clearMissing(selMinute);}});
+function showFormError(missing,msg){
+ document.querySelectorAll('select.missing').forEach(el=>el.classList.remove('missing'));
+ missing.forEach(el=>el.classList.add('missing'));
+ formError.textContent=msg;formError.classList.add('show');
+ missing[0].scrollIntoView({behavior:'smooth',block:'center'});}
 $('chart-form').addEventListener('submit',e=>{e.preventDefault();
  const y=+selYear.value,m=+selMonth.value,d=+selDay.value;
- if(!y||!m||!d){$('form-error').textContent='請先揀好出生日期，慢慢嚟，唔急。';return;}
+ const missingDate=[selYear,selMonth,selDay].filter(el=>el.value==='');
+ if(missingDate.length){showFormError(missingDate,'仲差出生日期未揀好，紅框嗰格填返就得，慢慢嚟，唔急。');return;}
  const unknown=chkUnknown.checked;
- if(!unknown&&(selHour.value===''||selMinute.value==='')){$('form-error').textContent='請揀出生時間，或者剔「唔清楚準確出生時間」。';return;}
- $('form-error').textContent='';
+ const missingTime=unknown?[]:[selHour,selMinute].filter(el=>el.value==='');
+ if(missingTime.length){showFormError(missingTime,'仲差出生時間未揀好，紅框嗰格填返，或者剔「唔清楚準確出生時間」。');return;}
+ document.querySelectorAll('select.missing').forEach(el=>el.classList.remove('missing'));
+ formError.textContent='';formError.classList.remove('show');
  const chart=computeChart(y,m,d,unknown?12:+selHour.value,unknown?0:+selMinute.value,CITIES[+selCity.value],unknown);
  buildBook($('input-name').value.trim(),chart);});
 $('btn-demo').onclick=()=>{const chart=computeChart(1995,11,8,21,30,CITIES[0],false);buildBook('小魚',chart);};
